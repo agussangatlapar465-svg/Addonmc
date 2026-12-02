@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">AddonCraft</string>
+    <string name="nav_explore">Jelajah</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_library">Koleksi</string>
+    <string name="search_addons_hint">Cari senjata, mob, furnitur, bioma...</string>
+    <string name="export_mcaddon">Ekspor .mcaddon</string>
+    <string name="save_file_mcaddon">Simpan File .mcaddon</string>
+    <string name="open_share_mcaddon">Buka / Bagikan ke Minecraft</string>
+    <string name="install_guide_title">Cara Memasang Addon (.mcaddon)</string>
+</resources>

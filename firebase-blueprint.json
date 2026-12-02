@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "CustomAddon": {
+      "title": "CustomAddon",
+      "description": "A user-authored Minecraft Bedrock custom addon project (Item/Weapon, Mob, or Block) exportable as .mcaddon.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the addon author."
+        },
+        "name": {
+          "type": "string",
+          "description": "Addon project title (1-80 characters)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short description of the addon (0-300 characters)."
+        },
+        "addonType": {
+          "type": "string",
+          "enum": ["ITEM", "MOB", "BLOCK"],
+          "description": "Type of Bedrock addon component."
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Minecraft Bedrock namespaced identifier (e.g., custom:emerald_blade)."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "In-game localized display name (1-64 characters)."
+        },
+        "versionLabel": {
+          "type": "string",
+          "description": "Target Minecraft Bedrock version label (e.g., 1.21.0)."
+        },
+        "colorTheme": {
+          "type": "string",
+          "enum": ["EMERALD", "AMETHYST", "GOLD", "FROST", "NETHERITE"],
+          "description": "Visual material palette for generated pixel texture and UI preview."
+        },
+        "primaryStat": {
+          "type": "integer",
+          "description": "Primary stat: attack damage (ITEM), max health (MOB), or hardness x10 (BLOCK)."
+        },
+        "secondaryStat": {
+          "type": "integer",
+          "description": "Secondary stat: durability (ITEM), speed x100 (MOB), or light emission 0-15 (BLOCK)."
+        },
+        "tertiaryStat": {
+          "type": "integer",
+          "description": "Tertiary stat: foil glint 0/1 (ITEM), behavior tier 0/1/2 (MOB), or blast resistance (BLOCK)."
+        },
+        "recipePreset": {
+          "type": "string",
+          "enum": ["SWORD", "AXE", "PICKAXE", "NONE"],
+          "description": "Shaped crafting recipe preset for the behavior pack."
+        },
+        "ingredientId": {
+          "type": "string",
+          "description": "Minecraft item identifier used as main crafting ingredient or mob drop."
+        },
+        "exportCount": {
+          "type": "integer",
+          "description": "Number of times the user exported this addon."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "description",
+        "addonType",
+        "identifier",
+        "displayName",
+        "versionLabel",
+        "colorTheme",
+        "primaryStat",
+        "secondaryStat",
+        "tertiaryStat",
+        "recipePreset",
+        "ingredientId",
+        "exportCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedPack": {
+      "title": "SavedPack",
+      "description": "A bookmarked or exported curated Minecraft Bedrock addon pack in the user's library.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the library owner."
+        },
+        "packId": {
+          "type": "string",
+          "description": "Catalog pack identifier."
+        },
+        "packName": {
+          "type": "string",
+          "description": "Catalog pack display name."
+        },
+        "category": {
+          "type": "string",
+          "description": "Addon category label."
+        },
+        "mcVersion": {
+          "type": "string",
+          "description": "Supported Minecraft Bedrock version."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether the pack is bookmarked as favorite."
+        },
+        "exportedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional timestamp of last .mcaddon export written via FieldValue.serverTimestamp()."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "packId",
+        "packName",
+        "category",
+        "mcVersion",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/custom_addons/{addonId}": {
+      "schema": {
+        "$ref": "#/entities/CustomAddon"
+      },
+      "description": "User-owned custom Minecraft Bedrock addon configurations."
+    },
+    "/users/{userId}/saved_packs/{packId}": {
+      "schema": {
+        "$ref": "#/entities/SavedPack"
+      },
+      "description": "User-bookmarked and exported curated addon packs."
+    }
+  }
+}

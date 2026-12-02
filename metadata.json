@@ -1,0 +1,8 @@
+{
+  "name": "Remix AddonCraft",
+  "description": "Jelajahi, buat, dan ekspor addon Minecraft Bedrock (.mcaddon) lengkap dengan Behavior Pack dan Resource Pack.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

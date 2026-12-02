@@ -1,0 +1,170 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCustomAddon(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 80 &&
+             data.description is string &&
+             data.description.size() <= 300 &&
+             data.addonType in ['ITEM', 'MOB', 'BLOCK'] &&
+             data.identifier is string &&
+             data.identifier.size() >= 3 &&
+             data.identifier.size() <= 64 &&
+             data.identifier.matches('^[a-z0-9_]+:[a-z0-9_]+$') &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 64 &&
+             data.versionLabel is string &&
+             data.versionLabel.size() >= 1 &&
+             data.versionLabel.size() <= 20 &&
+             data.colorTheme in ['EMERALD', 'AMETHYST', 'GOLD', 'FROST', 'NETHERITE'] &&
+             data.primaryStat is int &&
+             data.primaryStat >= 1 &&
+             data.primaryStat <= 5000 &&
+             data.secondaryStat is int &&
+             data.secondaryStat >= 0 &&
+             data.secondaryStat <= 5000 &&
+             data.tertiaryStat is int &&
+             data.tertiaryStat >= 0 &&
+             data.tertiaryStat <= 100 &&
+             data.recipePreset in ['SWORD', 'AXE', 'PICKAXE', 'NONE'] &&
+             data.ingredientId is string &&
+             data.ingredientId.size() <= 48 &&
+             data.exportCount is int &&
+             data.exportCount >= 0 &&
+             data.exportCount <= 100000;
+    }
+
+    function isValidSavedPack(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.packId is string &&
+             isValidId(data.packId) &&
+             data.packName is string &&
+             data.packName.size() >= 1 &&
+             data.packName.size() <= 80 &&
+             data.category is string &&
+             data.category.size() >= 1 &&
+             data.category.size() <= 32 &&
+             data.mcVersion is string &&
+             data.mcVersion.size() >= 1 &&
+             data.mcVersion.size() <= 20 &&
+             data.favorite is bool &&
+             (!('exportedAt' in data) || (data.exportedAt is timestamp && data.exportedAt <= request.time));
+    }
+
+    match /users/{userId}/custom_addons/{addonId} {
+      allow get: if isOwner(userId) && isValidId(addonId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(addonId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'description', 'addonType', 'identifier',
+                         'displayName', 'versionLabel', 'colorTheme', 'primaryStat',
+                         'secondaryStat', 'tertiaryStat', 'recipePreset', 'ingredientId',
+                         'exportCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'description', 'addonType', 'identifier',
+                         'displayName', 'versionLabel', 'colorTheme', 'primaryStat',
+                         'secondaryStat', 'tertiaryStat', 'recipePreset', 'ingredientId',
+                         'exportCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidCustomAddon(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(addonId) &&
+                       isValidCustomAddon(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         (incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'description', 'addonType', 'identifier',
+                           'displayName', 'versionLabel', 'colorTheme', 'primaryStat',
+                           'secondaryStat', 'tertiaryStat', 'recipePreset', 'ingredientId',
+                           'updatedAt'
+                         ])) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly([
+                           'exportCount', 'updatedAt'
+                         ]) && incoming().exportCount == existing().exportCount + 1)
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(addonId);
+    }
+
+    match /users/{userId}/saved_packs/{packId} {
+      allow get: if isOwner(userId) && isValidId(packId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(packId) &&
+                       incoming().userId == userId &&
+                       incoming().packId == packId &&
+                       incoming().keys().hasAll([
+                         'userId', 'packId', 'packName', 'category',
+                         'mcVersion', 'favorite', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'packId', 'packName', 'category',
+                         'mcVersion', 'favorite', 'exportedAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidSavedPack(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(packId) &&
+                       isValidSavedPack(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().packId == existing().packId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'packName', 'category', 'mcVersion', 'favorite', 'exportedAt', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(packId);
+    }
+  }
+}
